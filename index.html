@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Puzzle A1 - Español</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dragula/3.7.3/dragula.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/dragula/3.7.3/dragula.min.css">
+    <style>
+        :root { --sujeto: #e53935; --verbo: #43a047; --comp: #1e88e5; }
+        
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f2f5; margin: 0; padding: 10px;
+            display: flex; flex-direction: column; align-items: center;
+            overflow-x: hidden;
+        }
+
+        h1 { font-size: 1.2rem; margin: 5px 0; color: #333; }
+
+        /* Zona de construcción fija arriba */
+        .drop-area {
+            display: flex; gap: 5px; background: white; padding: 10px; border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1); width: 100%; max-width: 500px;
+            margin-bottom: 15px; position: sticky; top: 0; z-index: 100;
+        }
+
+        .slot {
+            flex: 1; min-height: 45px; border: 2px dashed #bbb; border-radius: 6px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.7rem; color: #999; text-transform: uppercase; background: #fafafa;
+        }
+
+        /* Contenedor de columnas */
+        .columns-container { 
+            display: flex; gap: 8px; width: 100%; max-width: 600px; 
+            justify-content: space-between;
+        }
+
+        .column { 
+            flex: 1; background: #fff; border-radius: 8px; 
+            height: 65vh; overflow-y: auto; border: 1px solid #ddd;
+            padding: 5px;
+        }
+
+        .column h3 { 
+            font-size: 0.75rem; text-align: center; margin: 5px 0;
+            padding: 5px; border-bottom: 1px solid #eee;
+        }
+
+        /* Tarjetas adaptadas a dedos */
+        .card {
+            padding: 12px 5px; margin: 6px 0; border-radius: 6px; color: white;
+            font-weight: bold; text-align: center; cursor: pointer; font-size: 0.85rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            touch-action: none; /* Crucial para móviles */
+        }
+        
+        .sujeto { background-color: var(--sujeto); }
+        .verbo { background-color: var(--verbo); }
+        .complemento { background-color: var(--comp); }
+
+        /* Mensajes y botones */
+        #message { font-size: 0.9rem; font-weight: bold; margin: 10px 0; min-height: 20px; }
+        .controls { display: flex; gap: 10px; margin-bottom: 10px; }
+        button { 
+            padding: 10px 20px; border: none; border-radius: 20px; 
+            font-weight: bold; font-size: 0.9rem; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .btn-check { background: #333; color: white; }
+        .btn-reset { background: #ccc; color: #333; }
+
+        /* Estilo para cuando se arrastra */
+        .gu-mirror {
+            position: fixed !important; margin: 0 !important; z-index: 999 !important;
+            opacity: 0.8; scale: 1.1;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🧩 Puzzle de Español</h1>
+    
+    <div id="message">¡Construye tu frase!</div>
+
+    <div class="drop-area">
+        <div id="slot-s" class="slot">Sujeto</div>
+        <div id="slot-v" class="slot">Verbo</div>
+        <div id="slot-c" class="slot">Comp.</div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-check" onclick="checkSentence()">Comprobar</button>
+        <button class="btn-reset" onclick="location.reload()">🔄</button>
+    </div>
+
+    <div class="columns-container">
+        <div class="column" id="col-s">
+            <h3>Sujetos</h3>
+            <div class="card sujeto" data-p="1s">Yo</div>
+            <div class="card sujeto" data-p="2s">Tú</div>
+            <div class="card sujeto" data-p="3s">Él</div>
+            <div class="card sujeto" data-p="3s">Ella</div>
+            <div class="card sujeto" data-p="3s">Usted</div>
+            <div class="card sujeto" data-p="1p">Nosotros</div>
+            <div class="card sujeto" data-p="2p">Vosotros</div>
+            <div class="card sujeto" data-p="3p">Ellos</div>
+            <div class="card sujeto" data-p="3s">Mi padre</div>
+            <div class="card sujeto" data-p="3s">Juan</div>
+            <div class="card sujeto" data-p="3s">La gata</div>
+            <div class="card sujeto" data-p="3p">Mis amigos</div>
+            <div class="card sujeto" data-p="3p">Los niños</div>
+            <div class="card sujeto" data-p="1p">Ana y yo</div>
+            <div class="card sujeto" data-p="3s">El médico</div>
+            <div class="card sujeto" data-p="3p">Las chicas</div>
+            <div class="card sujeto" data-p="3s">Usted</div>
+            <div class="card sujeto" data-p="1p">Mi familia</div>
+            <div class="card sujeto" data-p="2s">Tú</div>
+            <div class="card sujeto" data-p="1s">Yo</div>
+            <div class="card sujeto" data-p="3p">Tus tíos</div>
+            <div class="card sujeto" data-p="3s">El vecino</div>
+            <div class="card sujeto" data-p="3p">Los turistas</div>
+            <div class="card sujeto" data-p="2p">Vosotras</div>
+            <div class="card sujeto" data-p="3s">María</div>
+            <div class="card sujeto" data-p="3s">El perro</div>
+            <div class="card sujeto" data-p="1s">Yo</div>
+            <div class="card sujeto" data-p="3p">Ellas</div>
+            <div class="card sujeto" data-p="1p">Nosotras</div>
+            <div class="card sujeto" data-p="3s">La madre</div>
+        </div>
+
+        <div class="column" id="col-v">
+            <h3>Verbos</h3>
+            <div class="card verbo" data-p="1s">como</div>
+            <div class="card verbo" data-p="2s">comes</div>
+            <div class="card verbo" data-p="3s">come</div>
+            <div class="card verbo" data-p="1p">comemos</div>
+            <div class="card verbo" data-p="2p">coméis</div>
+            <div class="card verbo" data-p="3p">comen</div>
+            <div class="card verbo" data-p="1s">estudio</div>
+            <div class="card verbo" data-p="2s">estudias</div>
+            <div class="card verbo" data-p="3s">estudia</div>
+            <div class="card verbo" data-p="1p">estudiamos</div>
+            <div class="card verbo" data-p="2p">estudiáis</div>
+            <div class="card verbo" data-p="3p">estudian</div>
+            <div class="card verbo" data-p="1s">vivo</div>
+            <div class="card verbo" data-p="2s">vives</div>
+            <div class="card verbo" data-p="3s">vive</div>
+            <div class="card verbo" data-p="1p">vivimos</div>
+            <div class="card verbo" data-p="2p">vivís</div>
+            <div class="card verbo" data-p="3p">viven</div>
+            <div class="card verbo" data-p="1s">hablo</div>
+            <div class="card verbo" data-p="2s">hablas</div>
+            <div class="card verbo" data-p="3s">habla</div>
+            <div class="card verbo" data-p="1p">hablamos</div>
+            <div class="card verbo" data-p="2p">habláis</div>
+            <div class="card verbo" data-p="3p">hablan</div>
+            <div class="card verbo" data-p="1s">bebo</div>
+            <div class="card verbo" data-p="2s">bebes</div>
+            <div class="card verbo" data-p="3s">bebe</div>
+            <div class="card verbo" data-p="1p">bebemos</div>
+            <div class="card verbo" data-p="2p">bebéis</div>
+            <div class="card verbo" data-p="3p">beben</div>
+        </div>
+
+        <div class="column" id="col-c">
+            <h3>Complemento</h3>
+            <div class="card complemento">una manzana.</div>
+            <div class="card complemento">español.</div>
+            <div class="card complemento">en Madrid.</div>
+            <div class="card complemento">mucha agua.</div>
+            <div class="card complemento">en la casa.</div>
+            <div class="card complemento">un libro.</div>
+            <div class="card complemento">con amigos.</div>
+            <div class="card complemento">música.</div>
+            <div class="card complemento">un café.</div>
+            <div class="card complemento">la cena.</div>
+            <div class="card complemento">en el parque.</div>
+            <div class="card complemento">un coche.</div>
+            <div class="card complemento">fruta.</div>
+            <div class="card complemento">la lección.</div>
+            <div class="card complemento">en la playa.</div>
+            <div class="card complemento">pizca de sal.</div>
+            <div class="card complemento">muy bien.</div>
+            <div class="card complemento">un bocadillo.</div>
+            <div class="card complemento">en clase.</div>
+            <div class="card complemento">la televisión.</div>
+            <div class="card complemento">un poema.</div>
+            <div class="card complemento">baloncesto.</div>
+            <div class="card complemento">en el jardín.</div>
+            <div class="card complemento">la radio.</div>
+            <div class="card complemento">por la calle.</div>
+            <div class="card complemento">un regalo.</div>
+            <div class="card complemento">la comida.</div>
+            <div class="card complemento">en Italia.</div>
+            <div class="card complemento">un té frío.</div>
+            <div class="card complemento">la pizarra.</div>
+        </div>
+    </div>
+
+    <script>
+        // Configuración de Dragula para que sea fluido
+        const containers = [
+            document.getElementById('col-s'), document.getElementById('col-v'), document.getElementById('col-c'),
+            document.getElementById('slot-s'), document.getElementById('slot-v'), document.getElementById('slot-c')
+        ];
+        
+        const drake = dragula(containers, {
+            accepts: function (el, target) {
+                // Solo permitir dejar cartas en los slots correctos o devolver a su columna
+                if (target.id === 'slot-s') return el.classList.contains('sujeto');
+                if (target.id === 'slot-v') return el.classList.contains('verbo');
+                if (target.id === 'slot-c') return el.classList.contains('complemento');
+                return target.classList.contains('column');
+            }
+        });
+
+        function checkSentence() {
+            const s = document.getElementById('slot-s').querySelector('.card');
+            const v = document.getElementById('slot-v').querySelector('.card');
+            const c = document.getElementById('slot-c').querySelector('.card');
+            const msg = document.getElementById('message');
+
+            if(!s || !v || !c) {
+                msg.innerHTML = "⚠️ ¡Faltan piezas!";
+                msg.style.color = "#d35400";
+                return;
+            }
+
+            if(s.dataset.p === v.dataset.p) {
+                msg.innerHTML = "✅ ¡Correcto! ¡Muy bien!";
+                msg.style.color = "green";
+            } else {
+                msg.innerHTML = "❌ No concuerda. Revisa el verbo.";
+                msg.style.color = "red";
+            }
+        }
+    </script>
+</body>
+</html>
